@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizAutomations — Workflow Automation for Kent Businesses</title>
+  <meta name="description" content="Stop doing by hand what a system should handle. Custom workflow automation for small businesses in Kent." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── RESET & TOKENS ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #080808;
+      --dark:    #111111;
+      --panel:   #161616;
+      --border:  #222222;
+      --muted:   #444444;
+      --smoke:   #888888;
+      --cream:   #F0EDE5;
+      --white:   #FAFAF8;
+      --lime:    #B8FF00;
+      --lime-dk: #8CC400;
+
+      --ff-display: 'Bebas Neue', sans-serif;
+      --ff-serif:   'Playfair Display', Georgia, serif;
+      --ff-body:    'Outfit', sans-serif;
+
+      --max: 1180px;
+      --pad: clamp(1.25rem, 5vw, 3rem);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: var(--ff-body);
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ─────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem var(--pad);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .nav.scrolled {
+      background: rgba(8,8,8,0.92);
+      backdrop-filter: blur(12px);
+      border-color: var(--border);
+    }
+    .nav-logo {
+      font-family: var(--ff-display);
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--lime); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--smoke);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.4rem;
+      background: var(--lime);
+      color: var(--black);
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--white); }
+
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--cream);
+      transition: all 0.3s;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-hamburger { display: flex; }
+      .nav.mobile-open .nav-links {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: var(--black);
+        align-items: center;
+        justify-content: center;
+        gap: 2.5rem;
+        z-index: 99;
+      }
+      .nav.mobile-open .nav-links a { font-size: 1.2rem; color: var(--cream); }
+      .nav.mobile-open .nav-hamburger span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+      .nav.mobile-open .nav-hamburger span:nth-child(2) { opacity: 0; }
+      .nav.mobile-open .nav-hamburger span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+    }
+
+    /* ── HERO ────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      overflow: hidden;
+      padding-top: 5rem;
+    }
+
+    /* Watermark BG text */
+    .hero-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+      user-select: none;
+    }
+    .hero-watermark-text {
+      font-family: var(--ff-display);
+      font-size: clamp(10rem, 22vw, 22rem);
+      letter-spacing: -0.02em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(184,255,0,0.06);
+      white-space: nowrap;
+      line-height: 0.85;
+      transform: rotate(-5deg) translateY(0.1em);
+    }
+
+    /* Noise grain overlay */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 256px;
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-stat-col {
+      position: relative;
+      z-index: 1;
+      padding: var(--pad);
+      padding-left: clamp(1.5rem, 6vw, 5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+      min-height: 100svh;
+    }
+
+    .hero-stat-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--smoke);
+      margin-bottom: 1rem;
+    }
+
+    .hero-stat-number {
+      font-family: var(--ff-display);
+      font-size: clamp(7rem, 18vw, 16rem);
+      line-height: 0.85;
+      color: var(--lime);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-stat-unit {
+      font-family: var(--ff-display);
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      color: transparent;
+      -webkit-text-stroke: 1px var(--lime);
+      letter-spacing: 0.04em;
+      margin-top: 0.25rem;
+    }
+
+    .hero-stat-caption {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: var(--smoke);
+      max-width: 22ch;
+      line-height: 1.5;
+    }
+
+    .hero-content-col {
+      position: relative;
+      z-index: 1;
+      padding: var(--pad);
+      padding-right: clamp(1.5rem, 6vw, 5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100svh;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--lime);
+    }
+
+    .hero-headline {
+      font-family: var(--ff-display);
+      font-size: clamp(3.5rem, 7vw, 6.5rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      margin-bottom: 2rem;
+    }
+    .hero-headline em {
+      font-style: normal;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--cream);
+    }
+
+    .hero-body {
+      font-size: 1.05rem;
+      color: var(--smoke);
+      max-width: 42ch;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2rem;
+      background: var(--lime);
+      color: var(--black);
+      font-family: var(--ff-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover {
+      background: var(--white);
+      transform: translateY(-1px);
+    }
+    .btn-primary svg { transition: transform 0.2s; }
+    .btn-primary:hover svg { transform: translateX(3px); }
+
+    .btn-ghost {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--smoke);
+      transition: color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--cream); }
+
+    /* Vertical rule decoration */
+    .hero-vr {
+      position: absolute;
+      top: 50%;
+      right: 2rem;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0.3;
+    }
+    .hero-vr span {
+      writing-mode: vertical-rl;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--smoke);
+    }
+    .hero-vr::before, .hero-vr::after {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 3rem;
+      background: var(--smoke);
+    }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-stat-col {
+        min-height: auto;
+        padding-top: 7rem;
+        padding-bottom: 3rem;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .hero-content-col { min-height: auto; padding-bottom: 5rem; }
+      .hero-vr { display: none; }
+    }
+
+    /* ── TICKER ──────────────────────────────────────────── */
+    .ticker {
+      background: var(--lime);
+      color: var(--black);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0.8rem 0;
+      border-top: 1px solid var(--lime-dk);
+      border-bottom: 1px solid var(--lime-dk);
+    }
+    .ticker-track {
+      display: inline-flex;
+      gap: 0;
+      animation: ticker-scroll 28s linear infinite;
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 2rem;
+      padding: 0 2rem;
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+    }
+    .ticker-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--black);
+      opacity: 0.4;
+      flex-shrink: 0;
+    }
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── SECTION UTILITY ─────────────────────────────────── */
+    .section {
+      padding: clamp(4rem, 10vw, 8rem) var(--pad);
+      max-width: calc(var(--max) + var(--pad) * 2);
+      margin: 0 auto;
+    }
+    .section-full { max-width: none; padding-left: 0; padding-right: 0; }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-label::after {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--lime);
+    }
+
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      margin-bottom: 3rem;
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(2rem);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+    .reveal-d5 { transition-delay: 0.5s; }
+
+    /* ── PROBLEM SECTION ─────────────────────────────────── */
+    .problem-wrap {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .problem-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .problem-left {
+      padding: clamp(3rem, 8vw, 6rem) var(--pad);
+      border-right: 1px solid var(--border);
+    }
+    .problem-text {
+      font-size: clamp(1.1rem, 2vw, 1.25rem);
+      color: var(--smoke);
+      max-width: 46ch;
+      line-height: 1.75;
+    }
+    .problem-text strong { color: var(--cream); font-weight: 500; }
+
+    .problem-right {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .problem-stat {
+      padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 2.5rem);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.25s;
+    }
+    .problem-stat:nth-child(odd) { border-right: 1px solid var(--border); }
+    .problem-stat:nth-child(n+3) { border-bottom: none; }
+    .problem-stat:hover { background: var(--dark); }
+
+    .stat-n {
+      font-family: var(--ff-display);
+      font-size: clamp(2.8rem, 5vw, 4rem);
+      color: var(--lime);
+      letter-spacing: -0.01em;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--smoke);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      .problem-inner { grid-template-columns: 1fr; }
+      .problem-left { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    /* ── HOW IT WORKS ────────────────────────────────────── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .step {
+      padding: clamp(2rem, 4vw, 3rem);
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .step:last-child { border-right: none; }
+
+    .step-num {
+      font-family: var(--ff-display);
+      font-size: 5rem;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      transition: -webkit-text-stroke-color 0.3s;
+    }
+    .step:hover .step-num { -webkit-text-stroke-color: var(--lime); }
+
+    .step-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      margin-bottom: 1.25rem;
+      color: var(--lime);
+    }
+    .step-title {
+      font-family: var(--ff-display);
+      font-size: 1.6rem;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      margin-bottom: 0.75rem;
+      line-height: 1.1;
+    }
+    .step-body {
+      font-size: 0.9rem;
+      color: var(--smoke);
+      line-height: 1.7;
+    }
+    .step-arrow {
+      position: absolute;
+      top: 50%;
+      right: -1.1rem;
+      transform: translateY(-50%);
+      color: var(--lime);
+      z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+      .steps { grid-template-columns: 1fr; }
+      .step { border-right: none; border-bottom: 1px solid var(--border); }
+      .step:last-child { border-bottom: none; }
+      .step-arrow { display: none; }
+    }
+
+    /* ── SERVICES ────────────────────────────────────────── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+    .service-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2.5rem;
+      transition: border-color 0.25s, background 0.25s;
+      cursor: default;
+    }
+    .service-card:hover {
+      border-color: var(--lime);
+      background: var(--dark);
+    }
+    .service-icon {
+      width: 2rem;
+      height: 2rem;
+      color: var(--lime);
+      margin-bottom: 1.5rem;
+    }
+    .service-title {
+      font-family: var(--ff-display);
+      font-size: 1.7rem;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      margin-bottom: 0.75rem;
+      line-height: 1.1;
+    }
+    .service-body {
+      font-size: 0.9rem;
+      color: var(--smoke);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 640px) {
+      .services-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── TESTIMONIALS ────────────────────────────────────── */
+    .testimonials-wrap {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .testimonials-inner {
+      padding: clamp(4rem, 10vw, 7rem) var(--pad);
+      max-width: calc(var(--max) + var(--pad) * 2);
+      margin: 0 auto;
+    }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4rem;
+      margin-top: 3rem;
+    }
+    .testimonial {
+      position: relative;
+    }
+    .testimonial-mark {
+      font-family: var(--ff-serif);
+      font-size: 8rem;
+      line-height: 0.7;
+      color: var(--lime);
+      opacity: 0.25;
+      margin-bottom: -1rem;
+      display: block;
+    }
+    .testimonial-quote {
+      font-family: var(--ff-serif);
+      font-style: italic;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: var(--cream);
+      line-height: 1.75;
+      margin-bottom: 1.5rem;
+    }
+    .testimonial-attr {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--smoke);
+    }
+    .testimonial-attr strong {
+      color: var(--lime);
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .testimonials-grid { grid-template-columns: 1fr; gap: 3rem; }
+    }
+
+    /* ── ABOUT ───────────────────────────────────────────── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 6rem;
+      align-items: center;
+    }
+    .about-photo {
+      aspect-ratio: 3/4;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-photo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 10px,
+        rgba(255,255,255,0.015) 10px,
+        rgba(255,255,255,0.015) 11px
+      );
+    }
+    .about-photo-icon {
+      width: 3rem;
+      height: 3rem;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .about-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 1rem;
+    }
+    .about-heading {
+      font-family: var(--ff-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 0.95;
+      color: var(--white);
+      margin-bottom: 2rem;
+      letter-spacing: 0.02em;
+    }
+    .about-text {
+      font-size: 1rem;
+      color: var(--smoke);
+      line-height: 1.8;
+      max-width: 52ch;
+    }
+    .about-text + .about-text { margin-top: 1rem; }
+    .about-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-size: 0.75rem;
+      color: var(--smoke);
+      letter-spacing: 0.06em;
+    }
+    .badge svg { color: var(--lime); }
+
+    @media (max-width: 900px) {
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-photo { aspect-ratio: 4/3; }
+    }
+
+    /* ── CONTACT / FOOTER ────────────────────────────────── */
+    .footer-wrap {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+    }
+    .footer-cta {
+      padding: clamp(4rem, 10vw, 8rem) var(--pad);
+      max-width: calc(var(--max) + var(--pad) * 2);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 3rem;
+    }
+    .footer-cta-heading {
+      font-family: var(--ff-display);
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      color: var(--white);
+    }
+    .footer-cta-heading em {
+      font-style: normal;
+      color: var(--lime);
+    }
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+    .footer-contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      color: var(--smoke);
+      transition: color 0.2s;
+    }
+    .footer-contact-item:hover { color: var(--cream); }
+    .footer-contact-item svg { color: var(--lime); flex-shrink: 0; }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem var(--pad);
+      max-width: calc(var(--max) + var(--pad) * 2);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-bottom-copy {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .footer-bottom-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+    .footer-bottom-links a {
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .footer-bottom-links a:hover { color: var(--smoke); }
+
+    @media (max-width: 768px) {
+      .footer-cta { grid-template-columns: 1fr; }
+      .footer-contact { align-items: flex-start; }
+    }
+
+    /* ── FOCUS STATES ────────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 3px;
+    }
+
+    /* ── SCROLL CUSTOM ───────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--lime); }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ───────────────────────────────────────────── -->
+  <header class="nav" id="nav">
+    <a href="#" class="nav-logo">Biz<span>.</span>Automations</a>
+    <ul class="nav-links">
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact" class="nav-cta">Free Consultation</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ── HERO ──────────────────────────────────────────── -->
+  <section class="hero" id="hero">
+    <div class="hero-watermark" aria-hidden="true">
+      <div class="hero-watermark-text">AUTOMATE</div>
+    </div>
+
+    <!-- Left: Big stat -->
+    <div class="hero-stat-col">
+      <p class="hero-stat-label">Hours lost weekly to manual admin</p>
+      <div class="hero-stat-number">10</div>
+      <div class="hero-stat-unit">HRS / WK</div>
+      <p class="hero-stat-caption">The average Kent small business spends 10+ hours every week on tasks a computer could handle in minutes.</p>
+    </div>
+
+    <!-- Right: Headline + CTA -->
+    <div class="hero-content-col">
+      <p class="hero-eyebrow">Workflow Automation · Kent</p>
+      <h1 class="hero-headline">
+        Stop doing<br />
+        <em>by hand</em><br />
+        what a system<br />
+        should handle.
+      </h1>
+      <p class="hero-body">
+        I build custom automation systems for small businesses — the kind that run quietly in the background while you get on with the work only you can do.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary">
+          Book a Free Conversation
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </a>
+        <a href="tel:+447900000000" class="btn-ghost">Or call: 07900 000000</a>
+      </div>
+    </div>
+
+    <div class="hero-vr" aria-hidden="true">
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ── TICKER ─────────────────────────────────────────── -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <!-- duplicated for seamless loop -->
+      <span class="ticker-item">Invoice Automation <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Customer Follow-Ups <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Data Entry Elimination <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Booking Management <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Reporting Systems <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Lead Nurturing <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Quote Follow-Ups <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Document Generation <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Invoice Automation <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Customer Follow-Ups <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Data Entry Elimination <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Booking Management <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Reporting Systems <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Lead Nurturing <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Quote Follow-Ups <span class="ticker-dot"></span></span>
+      <span class="ticker-item">Document Generation <span class="ticker-dot"></span></span>
+    </div>
+  </div>
+
+  <!-- ── PROBLEM ────────────────────────────────────────── -->
+  <div class="problem-wrap" id="problem">
+    <div class="problem-inner">
+      <div class="problem-left">
+        <p class="section-label">The Reality</p>
+        <p class="problem-text">
+          Most small businesses in Kent are running on a patchwork of
+          <strong>spreadsheets, sticky notes, and memory</strong>.
+          It works — until it doesn't. And the cost isn't just the time you can see.
+          It's the <strong>leads you didn't follow up</strong>, the invoices that went out late,
+          the evenings you spent doing admin instead of anything else.
+          <br /><br />
+          This isn't about technology. It's about getting your time back.
+        </p>
+      </div>
+      <div class="problem-right">
+        <div class="problem-stat reveal">
+          <div class="stat-n">10+</div>
+          <div class="stat-label">hours lost to manual admin every single week</div>
+        </div>
+        <div class="problem-stat reveal reveal-d1">
+          <div class="stat-n">3×</div>
+          <div class="stat-label">longer it takes to chase invoices by hand vs automation</div>
+        </div>
+        <div class="problem-stat reveal reveal-d2">
+          <div class="stat-n">60%</div>
+          <div class="stat-label">of quotes never followed up — simply forgotten in the rush</div>
+        </div>
+        <div class="problem-stat reveal reveal-d3">
+          <div class="stat-n">£0</div>
+          <div class="stat-label">cost per automated reminder once the system is built</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HOW IT WORKS ───────────────────────────────────── -->
+  <section class="section" id="how-it-works">
+    <p class="section-label reveal">The Process</p>
+    <h2 class="section-title reveal reveal-d1">HOW IT<br />WORKS</h2>
+
+    <div class="steps reveal reveal-d2">
+      <div class="step">
+        <div class="step-num">01</div>
+        <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+        </svg>
+        <h3 class="step-title">We Talk About Your Week</h3>
+        <p class="step-body">A casual conversation — no jargon, no sales pitch. We figure out where you actually lose time. The real stuff, not the theoretical stuff.</p>
+        <div class="step-arrow" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 10h12M11 5l5 5-5 5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <h3 class="step-title">I Find the Automatable</h3>
+        <p class="step-body">Together we identify the repetitive, rules-based tasks that shouldn't need a human. The kind that happen every day, every week, without fail.</p>
+        <div class="step-arrow" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 10h12M11 5l5 5-5 5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+        </svg>
+        <h3 class="step-title">I Build It. You Forget It.</h3>
+        <p class="step-body">A custom system built around how you already work. No new software to learn. No training needed. It just runs quietly in the background.</p>
+      </div>
+    </div>
+
+    <p style="margin-top:2.5rem; font-size:0.9rem; color:var(--smoke); text-align:center;" class="reveal reveal-d3">
+      <strong style="color:var(--cream);">No technical knowledge required.</strong> &nbsp;If it can be described as a rule, it can be automated.
+    </p>
+  </section>
+
+  <!-- ── SERVICES ───────────────────────────────────────── -->
+  <section class="section" id="services">
+    <p class="section-label reveal">What I Do</p>
+    <h2 class="section-title reveal reveal-d1">FOUR AREAS.<br />BIGGEST WINS.</h2>
+
+    <div class="services-grid">
+      <div class="service-card reveal reveal-d1">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+        </svg>
+        <h3 class="service-title">Invoice & Payment Automation</h3>
+        <p class="service-body">Stop chasing payments by hand. Automated reminders, instant receipt generation, and real-time payment tracking that keeps cash flowing without the awkward follow-up calls.</p>
+      </div>
+      <div class="service-card reveal reveal-d2">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+        <h3 class="service-title">Customer Follow-Up Systems</h3>
+        <p class="service-body">Never let a warm lead go cold. Automated check-ins and quote follow-ups mean every customer gets the right message at the right moment — even when you're on a job.</p>
+      </div>
+      <div class="service-card reveal reveal-d3">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+        <h3 class="service-title">Data Entry & Reporting</h3>
+        <p class="service-body">Enter it once, use it everywhere. Automatic data consolidation from quotes to invoices to reports — so you always have accurate numbers without touching a spreadsheet.</p>
+      </div>
+      <div class="service-card reveal reveal-d4">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <h3 class="service-title">Booking & Scheduling</h3>
+        <p class="service-body">Let clients book their own slots. Automated confirmations, reminders, and calendar syncing — fewer back-and-forth emails, zero double-bookings, no manual coordination.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TESTIMONIALS ───────────────────────────────────── -->
+  <div class="testimonials-wrap" id="testimonials">
+    <div class="testimonials-inner">
+      <p class="section-label reveal">What Kent Businesses Say</p>
+      <div class="testimonials-grid">
+        <div class="testimonial reveal reveal-d1">
+          <span class="testimonial-mark">&ldquo;</span>
+          <p class="testimonial-quote">I was sceptical at first. I'd tried 'automation' before and it always needed more work than it saved. But within two weeks I was getting back nearly 6 hours a week. That's time I now spend with my family instead of doing paperwork at 9pm.</p>
+          <p class="testimonial-attr"><strong>Sarah Mitchell</strong> — Mitchell Plumbing & Heating, Tunbridge Wells</p>
+        </div>
+        <div class="testimonial reveal reveal-d2">
+          <span class="testimonial-mark">&ldquo;</span>
+          <p class="testimonial-quote">My follow-up rate on quotes has gone from about 20% to over 60%. That's not a small change — that's the difference between a quiet month and a genuinely busy one. The system just works without me thinking about it.</p>
+          <p class="testimonial-attr"><strong>James Thornton</strong> — Thornton Electrical, Maidstone</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ABOUT ──────────────────────────────────────────── -->
+  <section class="section" id="about">
+    <div class="about-grid">
+      <div class="about-photo reveal">
+        <div class="about-photo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <span style="font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase;">Photo — Kent, England</span>
+      </div>
+      <div>
+        <p class="about-eyebrow reveal">About</p>
+        <h2 class="about-heading reveal reveal-d1">I'M ALEX.<br />KENT-BASED.<br />AUTOMATION<br />SPECIALIST.</h2>
+        <p class="about-text reveal reveal-d2">
+          I spent five years working with small businesses across the South East, watching brilliant people get buried in admin. Invoice chasing. Data re-entry. Confirmation emails. The small stuff that adds up to a ruined evening.
+        </p>
+        <p class="about-text reveal reveal-d3">
+          My approach is straightforward. I talk to you about your actual week — not the idealised version — and build systems that fit around how you already work. No training. No new tools to learn. Just fewer things on your list.
+        </p>
+        <div class="about-badges reveal reveal-d4">
+          <span class="badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Based in Kent
+          </span>
+          <span class="badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Indemnity Insured
+          </span>
+          <span class="badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ICO Registered
+          </span>
+          <span class="badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Free Consultation
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT / FOOTER ───────────────────────────────── -->
+  <div class="footer-wrap" id="contact">
+    <div class="footer-cta">
+      <div>
+        <p style="font-size:0.7rem; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:var(--lime); margin-bottom:1rem;" class="reveal">Get Started</p>
+        <h2 class="footer-cta-heading reveal reveal-d1">
+          READY TO GET<br />
+          THOSE <em>HOURS</em><br />
+          BACK?
+        </h2>
+        <p style="margin-top:1.5rem; font-size:1rem; color:var(--smoke); max-width:44ch;" class="reveal reveal-d2">
+          Book a free, no-obligation conversation. No hard sell — just a chat about what's eating your time and whether I can help.
+        </p>
+        <a href="mailto:hello@bizautomations.co.uk?subject=Free%20Consultation%20Request" class="btn-primary reveal reveal-d3" style="margin-top:2rem; display:inline-flex;">
+          Book a Free Consultation
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </a>
+      </div>
+      <div class="footer-contact reveal reveal-d2">
+        <a href="mailto:hello@bizautomations.co.uk" class="footer-contact-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+          </svg>
+          hello@bizautomations.co.uk
+        </a>
+        <a href="tel:+447900000000" class="footer-contact-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.12 2.18 2 2 0 012.11 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.46-.46a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/>
+          </svg>
+          07900 000000
+        </a>
+        <a href="https://linkedin.com/company/bizautomations" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>
+          </svg>
+          LinkedIn
+        </a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-bottom-copy">&copy; <span id="year"></span> BizAutomations. All rights reserved. Kent, England.</p>
+      <ul class="footer-bottom-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#" style="color:var(--muted)">ICO: ZM0001234</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── JS ─────────────────────────────────────────────── -->
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Nav scroll state
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    // Mobile hamburger
+    const hamburger = document.getElementById('hamburger');
+    hamburger.addEventListener('click', () => {
+      nav.classList.toggle('mobile-open');
+    });
+    // Close on link click
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => nav.classList.remove('mobile-open'));
+    });
+
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
